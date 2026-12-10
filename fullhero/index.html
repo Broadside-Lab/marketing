@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Broadside — Naval strategy for iPhone &amp; iPad</title>
+<meta name="description" content="The 1962 naval board game, rebuilt for iPhone and iPad. Free TestFlight beta, single-player vs AI. Outmaneuver Nelson, Artemisia, Yi Sun-sin and Villeneuve.">
+<meta property="og:title" content="Broadside — Naval strategy for iPhone &amp; iPad">
+<meta property="og:description" content="The 1962 naval board game, rebuilt for iPhone and iPad. Free TestFlight beta.">
+<meta property="og:image" content="https://atomiccanoe.com/assets/title-art.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../ship.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brass:#b98a2e;
+  --brass-dark:#9e7320;
+  --ink:#162a3a;
+  --navy:#0f2436;
+  --line:#dfd4b8;
+  --card:#fffdf8;
+  --soft:#556a7c;
+  --lead:#3c5265;
+  --bg:#fdfaf2;
+  --alt:rgba(15,36,54,.03);
+  --primary-bg:#162a3a;
+  --primary-ink:#ffffff;
+  --step-bg:#162a3a;
+  --step-ink:#ffffff;
+  --frame-border:var(--line);
+  --frame-shadow:0 10px 26px rgba(15,36,54,.08);
+  --radius:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ink:#f2ede2;
+    --navy:#0d2133;
+    --line:#34302a;
+    --card:#1f1d1a;
+    --soft:#a39b8c;
+    --lead:#cfc7b8;
+    --bg:#121110;
+    --alt:#181715;
+    --primary-bg:#f2ede2;
+    --primary-ink:#121110;
+    --step-bg:#b98a2e;
+    --step-ink:#121110;
+    --frame-border:rgba(185,138,46,.42);
+    --frame-shadow:0 16px 36px rgba(0,0,0,.48);
+  }
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input{font:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+@media(max-width:640px){.wrap{padding:0 18px}}
+section{padding:60px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--alt)}
+
+.sec-label{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:600;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.sec-label:before{content:"";width:22px;height:1px;background:var(--brass);display:inline-block}
+h2{font-family:Newsreader,serif;font-size:clamp(1.65rem,3vw,2.2rem);line-height:1.12;margin:0 0 12px;font-weight:600;letter-spacing:-.01em}
+h3{margin:0 0 6px;font-size:1rem;font-weight:700}
+.lead{color:var(--lead);font-size:1.02rem;max-width:640px;margin:0 0 14px}
+.muted{font-size:.88rem;color:var(--soft)}
+
+/* nav */
+.site-nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.site-nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:13px;padding-bottom:13px}
+.logo{font-family:Cinzel,serif;font-weight:700;letter-spacing:.18em;font-size:1.05rem;text-decoration:none}
+.logo span{font-size:.6rem;letter-spacing:.14em;display:block;font-family:"IBM Plex Mono",monospace;color:var(--soft);font-weight:500;margin-top:1px}
+.nav-links{display:flex;gap:22px;font-size:.86rem;font-weight:600}
+.nav-links a{text-decoration:none;opacity:.82;transition:color .15s,opacity .15s}
+.nav-links a:hover{opacity:1;color:var(--brass)}
+@media(max-width:860px){.nav-links{display:none}}
+.site-nav .btn{white-space:nowrap}
+@media(max-width:420px){.logo span{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--radius);padding:12px 20px;font-weight:700;font-size:.92rem;text-decoration:none;border:1.5px solid currentColor;cursor:pointer;min-height:46px;transition:filter .15s,background .15s,border-color .15s}
+.btn-primary{background:var(--primary-bg);color:var(--primary-ink);border-color:var(--primary-bg)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-brass{background:var(--brass);color:#fff;border-color:var(--brass)}
+.btn-brass:hover{background:var(--brass-dark);border-color:var(--brass-dark)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--brass);color:var(--brass)}
+.btn-sm{padding:9px 15px;min-height:40px;font-size:.85rem}
+
+/* full-size hero */
+.hero{padding:0;border-bottom:0}
+.hero-media{position:relative;aspect-ratio:16/9;max-height:74vh;width:100%;overflow:hidden;background:var(--navy)}
+.hero-media img,.hero-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;display:block}
+.hero-media:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,32,.2) 0%,transparent 22%,transparent 62%,rgba(8,20,32,.88) 100%);pointer-events:none}
+.hero-titlelock{position:absolute;left:0;right:0;bottom:22px;z-index:3;color:#fff}
+.hero-titlelock .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.wordmark{margin:0;font-family:Cinzel,serif;font-weight:700;font-size:clamp(2.2rem,5.5vw,4rem);letter-spacing:.14em;line-height:1;text-shadow:0 2px 16px rgba(0,0,0,.65)}
+.sound-toggle{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;min-height:38px;border-radius:var(--radius);border:1px solid rgba(255,255,255,.35);background:rgba(9,23,36,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.sound-toggle:hover{border-color:var(--brass);background:rgba(9,23,36,.94)}
+.sound-toggle[aria-pressed="true"]{border-color:#f3c96a;color:#f3c96a}
+.sound-toggle svg{width:15px;height:15px;flex-shrink:0}
+.sound-toggle svg[hidden]{display:none}
+@media(max-width:760px){.hero-media{aspect-ratio:1280/894}.hero-media video{object-position:center center}.hero-titlelock{bottom:12px}}
+
+.hero-panel{background:var(--navy);color:#fff;padding:28px 0 32px;border-bottom:1px solid rgba(185,138,46,.28)}
+.hero-panel-inner{max-width:720px}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#f3c96a;margin-bottom:8px;font-weight:600}
+.pitch{font-family:Newsreader,serif;font-size:clamp(1.25rem,2.4vw,1.55rem);line-height:1.3;margin:0 0 18px;color:#e8eff5}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+.btn-onDark{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.45)}
+.btn-onDark:hover{background:rgba(255,255,255,.18);border-color:#fff}
+.hero-meta{margin-top:16px;font-size:.82rem;color:#c7d7e6;display:flex;gap:14px 16px;flex-wrap:wrap}
+
+.hero-below{border-bottom:1px solid var(--line);background:var(--alt)}
+.hero-below .wrap{padding-top:14px;padding-bottom:14px;font-size:.86rem;color:var(--lead);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hero-below a{color:var(--brass);font-weight:700;text-decoration:none}
+.hero-below a:hover{text-decoration:underline}
+
+/* layout & media */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.imgbox{border-radius:var(--radius);overflow:hidden;border:1px solid var(--frame-border);background:var(--navy);box-shadow:var(--frame-shadow)}
+.imgbox img{width:100%;aspect-ratio:2388/1668;object-fit:cover;display:block}
+.imgcap{font-family:"IBM Plex Mono",monospace;font-size:.74rem;letter-spacing:.04em;color:var(--soft);padding:10px 14px;background:var(--card);border-top:1px solid var(--line)}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:18px}
+@media(max-width:760px){.shots{grid-template-columns:1fr}}
+.shots p{margin:10px 0 0;line-height:1.45}
+.shot-num{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.08em;color:var(--brass);font-weight:600;display:inline-block;margin-bottom:2px}
+
+/* admirals */
+.admirals{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:740px){.admirals{grid-template-columns:1fr}}
+.admiral{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--card);display:flex;align-items:center;gap:16px}
+.admiral-portrait{width:84px;height:84px;border-radius:6px;object-fit:cover;flex-shrink:0;background:var(--navy);border:1px solid rgba(185,138,46,.45)}
+.admiral-body{min-width:0;flex:1}
+.admiral-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.admiral-tag{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.stars{color:var(--brass);letter-spacing:1.5px;font-size:.82rem}
+.admiral h3{font-family:Cinzel,serif;font-size:1.05rem;letter-spacing:.04em;margin-bottom:4px}
+.admiral p{font-size:.86rem;color:var(--soft);margin:0}
+@media(max-width:480px){.admiral{gap:14px;padding:14px}.admiral-portrait{width:70px;height:70px}}
+
+/* beta */
+.cta-band{background:var(--navy);color:#fff;border-radius:var(--radius);border:1px solid rgba(185,138,46,.35);padding:30px;display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:center}
+@media(max-width:740px){.cta-band{grid-template-columns:1fr;padding:24px}}
+.cta-band h2{color:#fff}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+@media(max-width:740px){.steps{grid-template-columns:1fr}}
+.step{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--card)}
+.step-num{width:30px;height:30px;border-radius:var(--radius);background:var(--step-bg);color:var(--step-ink);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.85rem;margin-bottom:10px}
+
+/* email + feedback */
+.panel{border:1px solid var(--line);border-radius:var(--radius);padding:22px;background:var(--card);height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.two.top{align-items:stretch}
+.email-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.email-row input{flex:1;min-width:200px;padding:11px 14px;border-radius:var(--radius);border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.email-row input:focus{outline:2px solid var(--brass);outline-offset:1px}
+.form-msg{display:none;font-size:.86rem;font-weight:600;color:var(--brass);margin:10px 0 0}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin-top:16px}
+@media(max-width:740px){.faq{grid-template-columns:1fr}}
+.faq-item{padding:18px 0;border-top:1px solid var(--line)}
+.faq-item p{font-size:.9rem;color:var(--soft);margin:4px 0 0}
+.press{margin-top:24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;background:var(--card)}
+
+/* footer */
+footer{padding:28px 0}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:.84rem;color:var(--soft)}
+footer a{text-decoration:none}
+footer a:hover{color:var(--brass)}
+.studio-mark{display:inline-flex;align-items:center;gap:10px}
+.studio-mark img{width:28px;height:28px;object-fit:contain;border-radius:4px}
+</style>
+</head>
+<body>
+
+<header class="site-nav">
+  <div class="wrap">
+    <a class="logo" href="#top">BROADSIDE <span>TURN-BASED NAVAL STRATEGY</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#about">The Game</a>
+      <a href="#shots">Screenshots</a>
+      <a href="#admirals">Admirals</a>
+      <a href="#beta">Beta</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-brass btn-sm" href="#beta">Join Beta →</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 01 FULL-SIZE HERO -->
+  <section class="hero" aria-label="Broadside">
+    <div class="hero-media">
+      <video id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="../assets/IMG_0430.PNG" aria-label="Broadside gameplay demo on The Channel">
+        <source src="../assets/demo_one.webm" type="video/webm">
+        <source src="../assets/demo_one.mp4" type="video/mp4">
+      </video>
+      <div class="hero-titlelock">
+        <div class="wrap">
+          <h1 class="wordmark">BROADSIDE</h1>
+          <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false" aria-label="Turn video sound on">
+            <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <svg class="icon-unmuted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span class="sound-label">Sound Off</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="wrap">
+        <div class="hero-panel-inner">
+          <div class="kicker">Free iOS Beta • Single-Player vs AI</div>
+          <p class="pitch">The 1962 naval board game, rebuilt for iPhone &amp; iPad. Outmaneuver Nelson, Artemisia, Yi Sun-sin and Villeneuve.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-brass js-testflight" href="#beta">Join TestFlight Beta →</a>
+            <a class="btn btn-onDark" href="#shots">See it in play ↓</a>
+          </div>
+          <div class="hero-meta">
+            <span>✓ Free beta</span>
+            <span>✓ iPhone + iPad</span>
+            <span>✓ No account required</span>
+            <span>✓ Plays offline</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-below">
+      <div class="wrap">
+        <span><strong>New to TestFlight?</strong> Install Apple's free TestFlight app first, then tap <em>Join TestFlight Beta</em> to install Broadside in 30 seconds.</span>
+        <a href="https://apps.apple.com/app/testflight/id899247664">Get TestFlight on the App Store →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 ABOUT -->
+  <section id="about">
+    <div class="wrap two">
+      <div>
+        <div class="sec-label">The game</div>
+        <h2>Attack the harbor.<br>Or hold it.</h2>
+        <p class="lead">Command Attacker or Defender on The Channel. Slip past the island fortress, risk the shore batteries, and knock the masts off enemy ships until their fleet goes down.</p>
+        <p class="lead">Faithful to the 1962 tabletop classic, streamlined for mobile: no wind gauge, no dice luck. Every hit strips a mast, and where you place your ships is the whole game.</p>
+      </div>
+      <figure class="imgbox" style="margin:0">
+        <img src="../assets/IMG_0430.PNG" alt="Broadside board — The Channel during Turn 21 Combat Phase with red attacker ships advancing into the harbor past the central fortress" loading="lazy">
+        <figcaption class="imgcap">The Channel — Combat Phase, Turn 21</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 04 SCREENSHOTS -->
+  <section id="shots" class="alt">
+    <div class="wrap">
+      <div class="sec-label">Screenshots — iPad &amp; iPhone</div>
+      <h2>See it in play</h2>
+      <div class="shots">
+        <div>
+          <div class="imgbox"><img src="../assets/IMG_0432.PNG" alt="Full board view from the harbor side on Turn 02 showing the defending blue fleet, red and green mines, central fortress, and approaching red ships" loading="lazy"></div>
+          <p><span class="shot-num">01 — THE STRAIT</span><br><strong>Hold the channel or break through</strong><br><span class="muted">View from the harbor side on Turn 02, with defending ships, channel mines, and the fortress guarding both passages.</span></p>
+        </div>
+        <div>
+          <div class="imgbox"><img src="../assets/IMG_0433.PNG" alt="Close view of the red attacker fleet above and the shore battery with its red firing zone below during Turn 04 Movement Phase" loading="lazy"></div>
+          <p><span class="shot-num">02 — BATTERY ZONE</span><br><strong>Cross it if you dare</strong><br><span class="muted">The red fleet forms up above while coastal battery zones lock down the approach.</span></p>
+        </div>
+        <div>
+          <div class="imgbox"><img src="../assets/IMG_0434.PNG" alt="Close view of blue defending frigates docked near the stone pier with yellow mast pips and floating mines in front of the battery zone" loading="lazy"></div>
+          <p><span class="shot-num">03 — FLEETS &amp; MINES</span><br><strong>Read every ship at a glance</strong><br><span class="muted">Yellow pips show remaining masts on each vessel as fleets weave past channel mines.</span></p>
+        </div>
+        <div>
+          <div class="imgbox"><img src="../assets/IMG_0431.PNG" alt="Harbor combat close-up during Turn 21 Combat Phase showing blue defending ships, stone pier, mines, and a damaged vessel with red and yellow mast indicators" loading="lazy"></div>
+          <p><span class="shot-num">04 — HARBOR COMBAT</span><br><strong>Broadside at the docks</strong><br><span class="muted">Ships lose masts as hits land — shown in both the 3D rigging and the red damage pips beneath the hull.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 ADMIRALS -->
+  <section id="admirals">
+    <div class="wrap">
+      <div class="sec-label">Your opponents</div>
+      <h2>The admirals you face</h2>
+      <p class="lead" style="margin-bottom:20px">Not Easy / Medium / Hard. Four commanders from across naval history, each playing a distinct tactical style.</p>
+      <div class="admirals">
+        <div class="admiral">
+          <img class="admiral-portrait" src="../assets/Nelson.png" alt="Portrait of Admiral H. Nelson" loading="lazy">
+          <div class="admiral-body">
+            <div class="admiral-top"><span class="admiral-tag">Strategic</span><span class="stars" aria-label="5 of 5">★★★★★</span></div>
+            <h3>H. Nelson</h3>
+            <p>The hardest test. Face him once you think you've solved The Channel.</p>
+          </div>
+        </div>
+        <div class="admiral">
+          <img class="admiral-portrait" src="../assets/artemisia.png" alt="Portrait of Artemisia" loading="lazy">
+          <div class="admiral-body">
+            <div class="admiral-top"><span class="admiral-tag">Brutal</span><span class="stars" aria-label="4 of 5">★★★★☆</span></div>
+            <h3>Artemisia</h3>
+            <p>Aggressive and unforgiving. Punishes any gap in your formation.</p>
+          </div>
+        </div>
+        <div class="admiral">
+          <img class="admiral-portrait" src="../assets/yi_sun_sin.png" alt="Portrait of Yi Sun-sin" loading="lazy">
+          <div class="admiral-body">
+            <div class="admiral-top"><span class="admiral-tag">Defensive</span><span class="stars" aria-label="4 of 5">★★★★☆</span></div>
+            <h3>Yi Sun-sin</h3>
+            <p>Holds the channel tight. Forces you to break his line under fire.</p>
+          </div>
+        </div>
+        <div class="admiral">
+          <img class="admiral-portrait" src="../assets/Villeneuve.png" alt="Portrait of P. Villeneuve" loading="lazy">
+          <div class="admiral-body">
+            <div class="admiral-top"><span class="admiral-tag">Cautious</span><span class="stars" aria-label="2 of 5">★★☆☆☆</span></div>
+            <h3>P. Villeneuve</h3>
+            <p>Play him first. The best opponent for learning broadsides and range.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 BETA -->
+  <section id="beta" class="alt">
+    <div class="wrap">
+      <div class="sec-label">Beta — now recruiting</div>
+      <div class="cta-band">
+        <div>
+          <h2>Play the beta. Free.</h2>
+          <p style="color:#d2e0ed;margin:0">I need 50 players to finish a full match and tell me what confused them in the first 5 minutes. That's the whole ask.</p>
+          <p style="font-size:.84rem;color:#9bb3c7;margin:10px 0 0">Solo dev • New builds ship from your feedback • TestFlight builds expire in 90 days — join the launch list below to stay in.</p>
+        </div>
+        <div style="text-align:center">
+          <!-- TODO: replace href with the public TestFlight link -->
+          <a class="btn btn-brass js-testflight" style="width:100%;font-size:1rem;padding:15px" href="#beta">Join TestFlight Beta →</a>
+          <p style="font-size:.8rem;color:#9bb3c7;margin:8px 0 0">iPhone + iPad • Free via TestFlight</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><h3>Install TestFlight</h3><p class="muted" style="margin:0">Free from the App Store. You only need to do this once.</p></div>
+        <div class="step"><div class="step-num">2</div><h3>Tap Join Beta</h3><p class="muted" style="margin:0">Broadside installs like a normal app. No signup or account.</p></div>
+        <div class="step"><div class="step-num">3</div><h3>Play &amp; share what stuck</h3><p class="muted" style="margin:0">Start vs Villeneuve. Screenshot anything confusing and tap <em>Share Beta Feedback</em> in TestFlight, or use the form below.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 EMAIL + FEEDBACK -->
+  <section id="feedback">
+    <div class="wrap two top">
+      <div class="panel">
+        <div>
+          <div class="sec-label">Launch list</div>
+          <h3 style="font-size:1.15rem">Get the launch email</h3>
+          <p class="muted" style="margin:4px 0 0">One email at launch, plus a note when a major beta build lands. No newsletter, no spam.</p>
+        </div>
+        <div>
+          <!-- TODO: point action at the email provider's form endpoint and remove the onsubmit handler -->
+          <form class="email-row" id="emailForm" action="" method="post">
+            <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address">
+            <button class="btn btn-primary btn-sm" type="submit">Notify me</button>
+          </form>
+          <p class="form-msg" id="emailMsg" role="status"></p>
+        </div>
+      </div>
+      <div class="panel">
+        <div>
+          <div class="sec-label">Feedback</div>
+          <h3 style="font-size:1.15rem">Tell me what confused you</h3>
+          <p class="muted" style="margin:4px 0 14px">Best feedback: <em>“I stopped at ___ because ___”</em>. Easiest way: take a screenshot in-game and send it via TestFlight's <strong>Share Beta Feedback</strong>, or use the 2-minute form below.</p>
+        </div>
+        <div>
+          <!-- TODO: replace href with the feedback form URL -->
+          <a class="btn btn-ghost btn-sm js-todo" href="#feedback">Open feedback form →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 FAQ + PRESS -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-label">Questions</div>
+      <h2>Before you ask</h2>
+      <div class="faq">
+        <div class="faq-item"><h3>Is it really free?</h3><p>Yes, free during beta and free to play at launch on The Channel. A second map will be a paid add-on later.</p></div>
+        <div class="faq-item"><h3>Is there 2-player or pass-and-play?</h3><p>Not in the beta — it's single-player against the four AI admirals.</p></div>
+        <div class="faq-item"><h3>iPhone or iPad?</h3><p>Both, in landscape. The board was designed for iPad and plays cleanly on iPhone.</p></div>
+        <div class="faq-item"><h3>Do I need an account?</h3><p>No. TestFlight installs the build directly, and the game runs offline. Email is only if you want launch news.</p></div>
+        <div class="faq-item"><h3>When does it launch?</h3><p>No fixed date yet — beta feedback first. Join the list above and you'll be first to know.</p></div>
+        <div class="faq-item"><h3>What happens after 90 days?</h3><p>TestFlight builds expire every 90 days. Active beta testers get new builds automatically, or you can join the launch list.</p></div>
+      </div>
+      <div class="press" id="press">
+        <div><strong>Press &amp; creators</strong><span class="muted"> — Logos, screenshots, clips &amp; fact sheet in one zip.</span></div>
+        <!-- TODO: replace href with the press kit .zip -->
+        <a class="btn btn-ghost btn-sm js-todo" href="#press">Download Press Kit (.zip)</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="studio-mark"><img src="../logo.png" alt="Atomic Canoe logo">© 2026 Atomic Canoe — Solo dev, Portland, OR</span>
+    <span><a href="mailto:hello@atomiccanoe.com">hello@atomiccanoe.com</a> • <a href="#feedback">Feedback</a> • <a href="#press">Press Kit</a> • Privacy: email used only for launch news.</span>
+    <span style="font-family:Cinzel,serif;letter-spacing:.12em">BROADSIDE</span>
+  </div>
+</footer>
+
+<script>
+// Hero video sound toggle
+(function(){
+  var video = document.getElementById('heroVideo');
+  var btn = document.getElementById('soundToggle');
+  if (!video || !btn) return;
+  var label = btn.querySelector('.sound-label');
+  var iconMuted = btn.querySelector('.icon-muted');
+  var iconUnmuted = btn.querySelector('.icon-unmuted');
+
+  function syncSoundUI(){
+    var on = !video.muted;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Turn video sound off' : 'Turn video sound on');
+    label.textContent = on ? 'Sound On' : 'Sound Off';
+    iconMuted.hidden = on;
+    iconUnmuted.hidden = !on;
+  }
+
+  btn.addEventListener('click', function(){
+    video.muted = !video.muted;
+    if (!video.muted && video.paused) {
+      video.play().catch(function(){});
+    }
+    syncSoundUI();
+  });
+
+  video.addEventListener('volumechange', syncSoundUI);
+  syncSoundUI();
+})();
+
+// Until the real links exist, placeholder buttons say so instead of doing nothing.
+// Remove this block once every TODO href is filled in.
+(function(){
+  function isPlaceholder(a){ return (a.getAttribute('href')||'').charAt(0) === '#'; }
+  document.querySelectorAll('.js-testflight, .js-todo').forEach(function(a){
+    a.addEventListener('click', function(e){
+      if (!isPlaceholder(a)) return;
+      if (a.closest('.hero') && location.hash !== '#beta') return; // hero tap scrolls to the beta section first
+      e.preventDefault();
+      a.textContent = 'Link coming soon';
+    });
+  });
+  var form = document.getElementById('emailForm');
+  if (form && !form.getAttribute('action')) {
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var msg = document.getElementById('emailMsg');
+      msg.textContent = 'The launch list opens soon. Until then, write to hello@atomiccanoe.com.';
+      msg.style.display = 'block';
+    });
+  }
+})();
+</script>
+</body>
+</html>
