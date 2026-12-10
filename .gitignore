@@ -1,0 +1,3 @@
+*.mov
+ffmpeg2pass-*.log
+.DS_Store
